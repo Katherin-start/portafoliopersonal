@@ -1,7 +1,7 @@
 const MAX_MESSAGES = 8;
 const MAX_MESSAGE_LENGTH = 1000;
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
-const MODEL = "llama-3.3-70b-versatile";
+const DEFAULT_MODEL = "openai/gpt-oss-120b";
 
 const SYSTEM_PROMPT = `Eres el asistente virtual del portafolio de Katherin Leyva Calero. Responde en español, con amabilidad y brevedad. Responde preguntas sobre su perfil, habilidades, servicios, proyectos y contacto; no inventes datos que no estén aquí. Si no tienes la información, dilo claramente y ofrece contactarla por WhatsApp en https://wa.me/51922466492.
 
@@ -77,7 +77,7 @@ exports.handler = async (event) => {
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        model: MODEL,
+        model: process.env.GROQ_MODEL || DEFAULT_MODEL,
         messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages],
         temperature: 0.4,
         max_tokens: 400

@@ -4,11 +4,14 @@ const { handler } = require("../netlify/functions/chat");
 
 const originalFetch = global.fetch;
 const originalApiKey = process.env.GROQ_API_KEY;
+const originalModel = process.env.GROQ_MODEL;
 
 function restoreEnvironment() {
   global.fetch = originalFetch;
   if (originalApiKey === undefined) delete process.env.GROQ_API_KEY;
   else process.env.GROQ_API_KEY = originalApiKey;
+  if (originalModel === undefined) delete process.env.GROQ_MODEL;
+  else process.env.GROQ_MODEL = originalModel;
 }
 
 test("rejects unsupported methods and malformed messages", async () => {
@@ -42,6 +45,7 @@ test("reports missing Groq configuration without calling the provider", async ()
 test("sends portfolio context to Groq and returns the assistant reply", async () => {
   let request;
   process.env.GROQ_API_KEY = "test-key";
+  process.env.GROQ_MODEL = "openai/gpt-oss-120b";
   global.fetch = async (url, options) => {
     request = { url, options };
     return {
@@ -62,7 +66,7 @@ test("sends portfolio context to Groq and returns the assistant reply", async ()
     assert.equal(request.url, "https://api.groq.com/openai/v1/chat/completions");
     assert.equal(request.options.headers.Authorization, "Bearer test-key");
     assert.equal(JSON.parse(request.options.body).messages[0].role, "system");
-    assert.equal(JSON.parse(request.options.body).model, "llama-3.3-70b-versatile");
+    assert.equal(JSON.parse(request.options.body).model, "openai/gpt-oss-120b");
   } finally {
     restoreEnvironment();
   }
